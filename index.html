@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0b13">
+<title>Random Boss Rush Generator</title>
+<style>
+:root{color-scheme:dark;--bg:#0c0b13;--panel:#171624;--panel2:#211f31;--line:#37334b;--text:#f6f2ff;--muted:#aaa5bd;--purple:#b68cff;--pink:#ff729e;--green:#85e4b5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -18%,#392052 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1060px;margin:auto;padding:22px 14px 70px}.hero{text-align:center;padding:24px 8px 22px}.eyebrow{font-size:.7rem;letter-spacing:.24em;font-weight:800;color:var(--purple)}h1{font-size:clamp(2.1rem,8vw,4.3rem);line-height:.98;margin:10px 0;background:linear-gradient(100deg,#fff,#c49aff 55%,#ff85ae);background-clip:text;color:transparent}.hero p{color:var(--muted);max-width:590px;margin:12px auto}
+.panel{background:linear-gradient(145deg,#1b1929,#13121d);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 12px 35px #0003}.panel h2{font-size:1rem;margin:0 0 13px}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.muted,.small{color:var(--muted)}.small{font-size:.8rem}
+.settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.field label{display:block;color:var(--muted);font-size:.8rem;margin:0 0 6px}.field input,.field select,.field textarea{width:100%;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font:inherit}.field input[type=checkbox]{width:auto;accent-color:var(--purple)}.check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.86rem;margin-top:12px}
+button{font:700 .9rem system-ui;border:1px solid transparent;border-radius:10px;padding:10px 14px;cursor:pointer;transition:filter .12s,transform .12s}button:active{transform:scale(.98)}button:hover{filter:brightness(1.12)}.primary{background:linear-gradient(100deg,#aa79ff,#f273a0);color:#180f22}.secondary{background:#2b2940;color:var(--text);border-color:#46415f}.danger{background:#3a202d;color:#ffc0d0;border-color:#704056}.buttonrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.wide{width:100%;margin-top:14px;padding:14px;font-size:1rem}
+.machine{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}.reel{min-width:0;overflow:hidden;border:1px solid #504468;border-radius:14px;background:linear-gradient(180deg,#272238,#151421);padding:8px;text-align:center;position:relative}.reel:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--purple),var(--pink))}.reel-label{font-size:.68rem;letter-spacing:.12em;color:#c5b6e8;font-weight:800;margin:3px 0 8px}.portrait{width:100%;aspect-ratio:1/1;object-fit:contain;object-position:center;border-radius:9px;background:#302b40;display:block}.portrait.placeholder{display:grid;place-items:center;color:#8e86a7;font-size:2rem}.reel-name{font-weight:800;font-size:.83rem;margin:8px 0 2px;overflow-wrap:anywhere}.reel-game{font-size:.7rem;color:var(--muted);overflow-wrap:anywhere;min-height:2em}.reel.spinning .portrait{animation:pulse .22s infinite alternate;filter:brightness(1.25)}@keyframes pulse{to{transform:scale(.96);filter:blur(1px) brightness(1.5)}}.result-note{margin-top:12px;color:var(--muted);font-size:.82rem}.gauntlet{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:14px}.gauntlet-card{background:#211f30;border:1px solid var(--line);border-radius:12px;padding:9px;min-width:0}.gauntlet-card img{width:100%;aspect-ratio:5/4;object-fit:contain;object-position:center;border-radius:8px;background:#302b40}.gauntlet-card .boss-title{font-weight:800;margin-top:7px;overflow-wrap:anywhere}.gauntlet-card .boss-sub{font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}.final-card{border-color:#a86bc8;background:linear-gradient(140deg,#35213f,#201d30)}.tag{display:inline-block;border:1px solid #594b71;color:#d9c8ff;border-radius:30px;padding:3px 8px;font-size:.68rem;margin-top:6px}
+.custom-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.custom-grid .full{grid-column:1/-1}.uploadbox{border:1px dashed #62577b;border-radius:12px;padding:12px;background:#201d2d}.uploadbox input{max-width:100%;font-size:.8rem}.preview{display:flex;align-items:center;gap:10px;margin-top:8px}.preview img{width:58px;height:58px;object-fit:contain;object-position:center;border-radius:8px;background:#302b40}.pool-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:10px}.pool-row select{width:100%}.boss-library{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px;margin-top:12px}.library-card{border:1px solid var(--line);background:#201e2e;border-radius:11px;padding:8px;min-width:0}.library-card img{width:100%;aspect-ratio:4/3;object-fit:contain;object-position:center;border-radius:7px;background:#302b40}.library-card b{display:block;font-size:.8rem;margin-top:6px;overflow-wrap:anywhere}.library-card small{color:var(--muted);overflow-wrap:anywhere;display:block}.empty{color:var(--muted);text-align:center;padding:22px 8px}.notice{padding:10px 12px;background:#211e31;border:1px solid #4c4265;border-radius:10px;color:#ded2fa;font-size:.82rem;margin-top:10px}.footer{text-align:center;color:#77728c;font-size:.75rem;padding:20px}
+@media(max-width:650px){.settings{grid-template-columns:repeat(2,minmax(0,1fr))}.machine{gap:5px}.reel{padding:5px;border-radius:10px}.reel-label{font-size:.57rem}.reel-name{font-size:.72rem}.reel-game{font-size:.62rem}.custom-grid{grid-template-columns:1fr}.custom-grid .full{grid-column:auto}}
+@media(max-width:390px){.settings{grid-template-columns:1fr}.machine{gap:4px}.reel{padding:4px}.reel-label{letter-spacing:0}.reel-name{font-size:.65rem}}
+
+body{background:radial-gradient(ellipse at 15% 0%,#513043 0,transparent 45%),radial-gradient(ellipse at 90% 40%,#25254c 0,transparent 55%),#100e18;background-attachment:fixed}
+.panel{box-shadow:0 12px 40px #0005,inset 0 1px #ffffff0b}
+.reel,.gauntlet-card,.library-card{border:2px solid var(--rarity,#504468)}
+.r-Common{--rarity:#9299a5}.r-Uncommon{--rarity:#46c77b;box-shadow:0 0 12px #46c77b33}.r-Rare{--rarity:#529cff;box-shadow:0 0 15px #529cff55}.r-Legendary{--rarity:#ffbd45;animation:gold 2s infinite alternate}.r-Secret{--rarity:#d66aff;animation:cosmic 2s infinite alternate}
+@keyframes gold{to{box-shadow:0 0 20px #ffbd4588;border-color:#fff0a5}}@keyframes cosmic{to{box-shadow:0 0 23px #d66aff99;border-color:#80eaff}}
+.rarity{display:block;color:var(--rarity,#aaa);font-size:.65rem;font-weight:800;letter-spacing:.08em;margin-top:5px}
+.library-card select{width:100%;background:#211f31;color:white;border:1px solid #555;border-radius:6px;padding:5px;margin-top:5px}
+button:disabled{opacity:.55;cursor:wait}.portrait{background:radial-gradient(#39334b,#181624)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+ <div class="eyebrow">A GAUNTLET THROUGH EVERY UNIVERSE</div>
+ <h1>RANDOM BOSS<br>RUSH GENERATOR</h1>
+ <p>Spin the multiverse. Five slots. Endless possible matchups.</p>
+</header>
+
+<section class="panel">
+ <div class="topline"><h2>⚙️ GENERATOR SETTINGS</h2><span class="tag" id="poolCount">0 BOSSES</span></div>
+ <div class="settings">
+  <div class="field"><label for="amount">Bosses in gauntlet</label><input id="amount" type="number" min="1" max="50" value="5"></div>
+  <div class="field"><label for="difficulty">Difficulty</label><select id="difficulty"><option>Random</option><option>Easy</option><option>Normal</option><option>Hard</option><option>Nightmare</option></select></div>
+  <div class="field"><label for="category">Universe filter</label><select id="category"><option value="all">All universes</option><option>Video games</option><option>Roblox</option><option>Indie games</option><option>Nintendo</option><option>Anime / inspired games</option><option>Custom</option></select></div>
+ </div>
+ <div class="buttonrow"><button class="secondary" id="theme">Change atmosphere</button><button class="secondary" id="daily">Daily challenge</button><button class="secondary" id="preset">Save settings</button><button class="secondary" id="restore">Load settings</button></div>
+ <label class="check"><input type="checkbox" id="sound" checked> Reveal sound effects</label>
+ <label class="check"><input type="checkbox" id="favoritesOnly"> Favorites only</label>
+ <label class="check"><input type="checkbox" id="noRepeats" checked> No repeated bosses in one gauntlet</label>
+ <label class="check"><input type="checkbox" id="includeFinal" checked> Mark the last boss as the final boss</label>
+</section>
+
+<section class="panel">
+ <div class="topline"><div><h2>✦ FIVE-SLOT BOSS MACHINE</h2><div class="small">Each reel rolls a random boss from your active pool.</div></div><span class="tag" id="machineStatus">READY</span></div>
+ <div class="machine" id="machine">
+  <div class="reel"><div class="reel-label">SLOT 01</div><div class="portrait placeholder">?</div><div class="reel-name">Waiting...</div><div class="reel-game">Spin to reveal</div></div>
+  <div class="reel"><div class="reel-label">SLOT 02</div><div class="portrait placeholder">?</div><div class="reel-name">Waiting...</div><div class="reel-game">Spin to reveal</div></div>
+  <div class="reel"><div class="reel-label">SLOT 03</div><div class="portrait placeholder">?</div><div class="reel-name">Waiting...</div><div class="reel-game">Spin to reveal</div></div>
+  <div class="reel"><div class="reel-label">SLOT 04</div><div class="portrait placeholder">?</div><div class="reel-name">Waiting...</div><div class="reel-game">Spin to reveal</div></div>
+  <div class="reel"><div class="reel-label">SLOT 05</div><div class="portrait placeholder">?</div><div class="reel-name">Waiting...</div><div class="reel-game">Spin to reveal</div></div>
+ </div>
+ <button class="primary wide" id="spin">REVEAL BOSS LINEUP</button>
+ <div class="result-note" id="spinNote">The five slots are the first five positions of your gauntlet. Set the gauntlet size above to add more rounds.</div>
+</section>
+
+<section class="panel">
+ <div class="topline"><div><h2>⚔️ YOUR BOSS GAUNTLET</h2><div class="small" id="gauntletSummary">Your generated lineup will appear here.</div></div><span class="tag" id="difficultyTag">NO RUSH YET</span></div>
+ <div class="gauntlet" id="gauntlet"><div class="empty" style="grid-column:1/-1">Spin the slots to generate your boss rush.</div></div>
+ <div id="modifier" class="notice" hidden></div>
+ <div class="buttonrow"><button class="secondary" id="reroll">↻ Reroll entire gauntlet</button><button class="secondary" id="copy">Copy gauntlet</button></div>
+</section>
+
+<section class="panel">
+ <h2>🗂️ BOSS POOLS</h2>
+ <p class="small">Save named collections of bosses, switch between them, and keep separate themed challenges.</p>
+ <div class="pool-row">
+  <div class="field"><label for="poolSelect">Active saved pool</label><select id="poolSelect"><option value="default">Default multiverse pool</option></select></div>
+  <button class="secondary" id="loadPool">Load pool</button>
+ </div>
+ <div class="field" style="margin-top:10px"><label for="poolName">Save current boss pool as...</label><input id="poolName" maxlength="45" placeholder="e.g. Indie Game Nightmares"></div>
+ <div class="buttonrow"><button class="secondary" id="savePool">Save current pool</button><button class="danger" id="deletePool">Delete selected saved pool</button></div>
+ <div id="poolMessage" class="small" aria-live="polite" style="margin-top:8px"></div>
+</section>
+
+<section class="panel">
+ <h2>＋ ADD WHAT CAN APPEAR IN THE SLOTS</h2>
+ <p class="small">Create a custom slot entry with its own boss name, image, and game name. It will be added to the active boss pool.</p>
+ <div class="custom-grid">
+  <div class="field"><label for="customName">Custom boss name</label><input id="customName" maxlength="65" placeholder="e.g. The Absolute Solver"></div>
+  <div class="field"><label for="customGame">Custom game name</label><input id="customGame" maxlength="65" placeholder="e.g. Murder Drones"></div>
+  <div class="field"><label for="customCategory">Category</label><select id="customCategory"><option>Custom</option><option>Video games</option><option>Roblox</option><option>Indie games</option><option>Nintendo</option><option>Anime / inspired games</option></select></div>
+  <div class="uploadbox">
+   <div class="field"><label for="customImage">Upload boss image</label><input id="customImage" type="file" accept="image/*"></div>
+   <div class="preview"><img id="imagePreview" alt="Image preview"><span class="small" id="imageStatus">No image selected</span></div>
+  </div>
+ </div>
+ <div class="buttonrow"><button class="primary" id="addBoss">＋ Add boss to slot pool</button><button class="secondary" id="clearForm">Clear fields</button></div>
+ <div class="notice" id="addMessage" aria-live="polite">Tip: image uploads are stored locally in this browser. Smaller images work best.</div>
+</section>
+
+<section class="panel">
+ <div class="topline"><div><h2>📚 ACTIVE BOSS DATABASE</h2><div class="small">These are the entries currently eligible to appear in the slots.</div></div><span class="tag" id="libraryCount">0 ENTRIES</span></div>
+ <div class="boss-library" id="library"></div>
+</section>
+<p class="footer">RANDOM BOSS RUSH GENERATOR · Your custom bosses and saved pools stay in this browser on this device.</p>
+</main>
+<script>
+const starter=[
+["Omega Flowey","Undertale","Indie games"],["Asriel Dreemurr","Undertale","Indie games"],["Sans","Undertale","Indie games"],
+["Spamton NEO","Deltarune","Indie games"],["Jevil","Deltarune","Indie games"],["The Roaring Knight","Deltarune","Indie games"],
+["The Radiance","Hollow Knight","Indie games"],["Nightmare King Grimm","Hollow Knight","Indie games"],["Absolute Radiance","Hollow Knight","Indie games"],
+["The Devil","Cuphead","Indie games"],["Moon Lord","Terraria","Video games"],["Empress of Light","Terraria","Video games"],
+["The Ender Dragon","Minecraft","Video games"],["Wither","Minecraft","Video games"],["Ganondorf","The Legend of Zelda","Nintendo"],
+["Calamity Ganon","The Legend of Zelda: Breath of the Wild","Nintendo"],["Sephiroth","Final Fantasy VII","Video games"],
+["Bowser","Super Mario","Nintendo"],["King Boo","Luigi's Mansion","Nintendo"],["Ridley","Metroid","Nintendo"],
+["Galeem","Super Smash Bros. Ultimate","Nintendo"],["Dharkon","Super Smash Bros. Ultimate","Nintendo"],
+["The Nameless Deity","Terraria: Calamity Mod","Indie games"],["Yharon","Terraria: Calamity Mod","Indie games"],
+["The Devourer of Gods","Terraria: Calamity Mod","Indie games"],["Mahoraga","Jujutsu-inspired games","Anime / inspired games"],
+["Sukuna","Jujutsu-inspired games","Anime / inspired games"],["Radahn","Elden Ring","Video games"],
+["Malenia","Elden Ring","Video games"],["The Fire Giant","Elden Ring","Video games"],
+["Orphan of Kos","Bloodborne","Video games"],["Soul of Cinder","Dark Souls III","Video games"],
+["GLaDOS","Portal","Video games"],["Handsome Jack","Borderlands 2","Video games"],
+["The Mimic","The Mimic","Roblox"],["Azael","The Mimic","Roblox"],["Scary Larry","Regretevator","Roblox"],
+["The King","Pilgrammed","Roblox"],["The First Sea Bosses","Blox Fruits","Roblox"]
+].map((x,i)=>({id:"base"+i,name:x[0],game:x[1],category:x[2],image:""}));
+const tiers=["Common","Uncommon","Rare","Legendary","Secret"];\nconst modifiers=["No healing items allowed.","Use a random loadout for every round.","Every round has a time limit.","The next boss starts at increased difficulty.","Only basic attacks are allowed.","The arena changes after every round.","Do not change equipment during the rush.","Every third boss gets a difficulty boost."];
+const $=id=>document.getElementById(id);
+let customBosses=[],savedPools={},activePool="default",activeBosses=[...starter],currentRush=[],selectedImage="";
+function readStore(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch(e){return fallback}}
+customBosses=readStore("rb_rg_custom",[]);
+savedPools=readStore("rb_rg_pools",{});
+function persist(){try{localStorage.setItem("rb_rg_custom",JSON.stringify(customBosses));localStorage.setItem("rb_rg_pools",JSON.stringify(savedPools));return true}catch(e){return false}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function imageMarkup(src,cls=""){return src?`<img class="${cls}" src="${esc(src)}" alt="Boss portrait">`:`<div class="${cls} portrait placeholder">?</div>`}
+function updatePoolSelect(){const sel=$("poolSelect");sel.innerHTML='<option value="default">Default multiverse pool</option>'+Object.keys(savedPools).map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");sel.value=activePool in savedPools?activePool:"default";}
+function updateCounts(){$("poolCount").textContent=activeBosses.length+" BOSSES";$("libraryCount").textContent=activeBosses.length+" ENTRIES";}
+function renderLibrary(){updateCounts();$("library").innerHTML=activeBosses.map((b,i)=>`<div class="library-card">${b.image?`<img src="${esc(b.image)}" alt="">`:`<div class="portrait placeholder">?</div>`}<b>${esc(b.name)}</b><small>${esc(b.game)}</small><small>${esc(b.category)}</small>${b.id.startsWith("custom")?`<button class="danger" style="padding:5px 8px;font-size:.7rem;margin-top:7px" data-remove="${esc(b.id)}">Remove</button>`:""}</div>`).join("");$("library").querySelectorAll("[data-remove]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.remove;activeBosses=activeBosses.filter(x=>x.id!==id);customBosses=customBosses.filter(x=>x.id!==id);if(activePool==="default"){}else savedPools[activePool]=activeBosses;persist();renderLibrary();updatePoolSelect();}));}
+function getPool(){const cat=$("category").value;return cat==="all"?activeBosses:activeBosses.filter(b=>b.category===cat);}
+function randomize(){const pool=getPool(),amount=Math.max(1,Math.min(50,parseInt($("amount").value,10)||5)),noRepeats=$("noRepeats").checked;if(!pool.length){$("spinNote").textContent="No bosses match this filter. Add bosses or select another universe.";return false;}if(noRepeats&&pool.length<amount){$("spinNote").textContent=`Your active selection has only ${pool.length} bosses. Add more or turn off no repeats.`;return false;}
+ let bag=[...pool],results=[];for(let i=0;i<amount;i++){let n=Math.floor(Math.random()*bag.length);results.push(bag[n]);if(noRepeats)bag.splice(n,1);}currentRush=results;return true;}
+function drawMachine(){const slots=$("machine").children;for(let i=0;i<5;i++){const b=currentRush[i],el=slots[i];el.classList.remove("spinning");if(b){el.innerHTML=`<div class="reel-label">SLOT 0${i+1}</div>${b.image?`<img class="portrait" src="${esc(b.image)}" alt="">`:`<div class="portrait placeholder">?</div>`}<div class="reel-name">${esc(b.name)}</div><div class="reel-game">${esc(b.game)}</div>`;}else{el.innerHTML=`<div class="reel-label">SLOT 0${i+1}</div><div class="portrait placeholder">—</div><div class="reel-name">Extra round</div><div class="reel-game">Beyond the first five slots</div>`;}}}
+function renderGauntlet(diff){$("gauntlet").innerHTML=currentRush.map((b,i)=>`<article class="gauntlet-card ${i===currentRush.length-1&&$("includeFinal").checked?"final-card":""}">${b.image?`<img src="${esc(b.image)}" alt="">`:`<div class="portrait placeholder">?</div>`}<div class="boss-title">${i+1}. ${esc(b.name)}</div><div class="boss-sub">${esc(b.game)}</div><span class="tag">${i===currentRush.length-1&&$("includeFinal").checked?"FINAL BOSS":"ROUND "+(i+1)}</span></article>`).join("");$("gauntletSummary").textContent=`${currentRush.length} bosses · ${diff} difficulty · ${activeBosses.length} in active pool`;$("difficultyTag").textContent=diff.toUpperCase();const mod=$("modifier");mod.hidden=false;mod.textContent="⚡ RANDOM CHALLENGE: "+modifiers[Math.floor(Math.random()*modifiers.length)];}
+function spin(){if(!randomize())return;$("machineStatus").textContent="SPINNING...";$("spinNote").textContent="The multiverse is choosing your opponents...";const reels=[...$("machine").children];reels.forEach(r=>r.classList.add("spinning"));$("spin").disabled=true;setTimeout(()=>{drawMachine();const diff=$("difficulty").value==="Random"?["Easy","Normal","Hard","Nightmare"][Math.floor(Math.random()*4)]:$("difficulty").value;renderGauntlet(diff);$("machineStatus").textContent="RESULTS LOCKED";$("spinNote").textContent=`Five slots rolled. Your full ${currentRush.length}-boss gauntlet is ready.`;$("spin").disabled=false;},1150);}
+$("spin").addEventListener("click",spin);$("reroll").addEventListener("click",spin);
+$("category").addEventListener("change",()=>{$("poolCount").textContent=getPool().length+" BOSSES MATCH";});
+$("amount").addEventListener("change",()=>{$("spinNote").textContent="Gauntlet size changed. Spin again to generate the new number of bosses.";});
+$("customImage").addEventListener("change",e=>{const f=e.target.files[0];if(!f){selectedImage="";$("imageStatus").textContent="No image selected";$("imagePreview").removeAttribute("src");return;}if(!f.type.startsWith("image/")){e.target.value="";return;}if(f.size>3*1024*1024){$("imageStatus").textContent="Image is over 3 MB. Choose a smaller image.";e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{selectedImage=reader.result;$("imagePreview").src=selectedImage;$("imageStatus").textContent=f.name;};reader.readAsDataURL(f);});
+$("addBoss").addEventListener("click",()=>{const name=$("customName").value.trim(),game=$("customGame").value.trim();if(!name||!game){$("addMessage").textContent="Enter both a custom boss name and a custom game name.";return;}if(activeBosses.some(b=>b.name.toLowerCase()===name.toLowerCase()&&b.game.toLowerCase()===game.toLowerCase())){$("addMessage").textContent="That boss is already in the active pool.";return;}const entry={id:"custom_"+Date.now()+"_"+Math.random().toString(16).slice(2),name,game,category:$("customCategory").value,image:selectedImage,rarity:$("customRarity").value};activeBosses.push(entry);if(!customBosses.some(b=>b.id===entry.id))customBosses.push(entry);if(activePool!=="default")savedPools[activePool]=activeBosses;const ok=persist();if(!ok){$("addMessage").textContent="Added for this session, but browser storage is full. Try a smaller image."; }else{$("addMessage").textContent=`${name} has been added to the active pool!`;}if(activePool!=="default")savedPools[activePool]=activeBosses;renderLibrary();updatePoolSelect();});
+$("clearForm").addEventListener("click",()=>{$("customName").value="";$("customGame").value="";$("customImage").value="";selectedImage="";$("imagePreview").removeAttribute("src");$("imageStatus").textContent="No image selected";});
+$("savePool").addEventListener("click",()=>{const name=$("poolName").value.trim();if(!name){$("poolMessage").textContent="Give your pool a name first.";return;}if(name.toLowerCase()==="default"){ $("poolMessage").textContent="Choose a different name; Default is reserved.";return;}savedPools[name]=activeBosses.map(b=>({...b}));activePool=name;const ok=persist();updatePoolSelect();$("poolMessage").textContent=ok?`Saved "${name}" with ${activeBosses.length} bosses.`:"Pool saved for this session, but browser storage may be full.";});
+$("loadPool").addEventListener("click",()=>{const name=$("poolSelect").value;if(name==="default"){activePool="default";activeBosses=[...starter,...customBosses.filter(b=>!starter.some(s=>s.id===b.id))];}else if(savedPools[name]){activePool=name;activeBosses=savedPools[name].map(b=>({...b}));}renderLibrary();$("poolMessage").textContent=`Loaded ${name==="default"?"Default multiverse pool":name}.`;});
+$("deletePool").addEventListener("click",()=>{const name=$("poolSelect").value;if(name==="default"){$("poolMessage").textContent="The default pool cannot be deleted.";return;}if(confirm(`Delete the saved pool "${name}"?`)){delete savedPools[name];activePool="default";activeBosses=[...starter,...customBosses.filter(b=>!starter.some(s=>s.id===b.id))];persist();updatePoolSelect();renderLibrary();$("poolMessage").textContent="Saved pool deleted. Default pool loaded."; }});
+$("copy").addEventListener("click",async()=>{if(!currentRush.length){$("gauntletSummary").textContent="Generate a gauntlet first.";return;}const txt="RANDOM BOSS RUSH GENERATOR\n"+currentRush.map((b,i)=>`${i+1}. ${b.name} — ${b.game}${i===currentRush.length-1&&$("includeFinal").checked?" (FINAL BOSS)":""}`).join("\n");try{await navigator.clipboard.writeText(txt);$("gauntletSummary").textContent="Gauntlet copied!";}catch(e){$("gauntletSummary").textContent="Clipboard unavailable; take a screenshot instead."; }});
+
+const rarityMap=readStore("rb_rarity",{}), favorites=readStore("rb_favorites",[]);
+let history=readStore("rb_history",[]),busy=false,audio,themeIndex=0;
+function rarity(b){return rarityMap[b.id]||b.rarity||"Common"}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){$("spinNote").textContent="Browser storage is unavailable or full."}}
+const rarityField=document.createElement("div");rarityField.className="field";rarityField.innerHTML='<label>Boss rarity</label><select id="customRarity">'+tiers.map(t=>`<option>${t}</option>`).join("")+'</select>';
+$("customCategory").closest(".field").after(rarityField);
+const oldLibrary=renderLibrary;
+renderLibrary=function(){oldLibrary();[...$("library").children].forEach((el,i)=>{const b=activeBosses[i];el.classList.add("r-"+rarity(b));const sel=document.createElement("select");sel.setAttribute("aria-label","Rarity for "+b.name);tiers.forEach(t=>sel.add(new Option(t,t)));sel.value=rarity(b);sel.onchange=()=>{rarityMap[b.id]=sel.value;store("rb_rarity",rarityMap);renderLibrary()};el.append(sel);const f=document.createElement("button");f.className="secondary";f.textContent=favorites.includes(b.id)?"★ Favorite":"☆ Favorite";f.onclick=()=>{const n=favorites.indexOf(b.id);if(n>=0)favorites.splice(n,1);else favorites.push(b.id);store("rb_favorites",favorites);renderLibrary()};el.append(f)})};
+const oldPool=getPool;getPool=function(){return oldPool().filter(b=>!$("favoritesOnly").checked||favorites.includes(b.id))};
+function tone(freq=440){if(!$("sound").checked)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.setValueAtTime(.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.18);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.2)}catch(e){}}
+function paint(el,b,i){el.className="reel"+(b?" r-"+rarity(b):"");el.innerHTML=`<div class="reel-label">SLOT 0${i+1}</div>${b?imageMarkup(b.image,"portrait"):'<div class="portrait placeholder">—</div>'}<div class="reel-name">${b?esc(b.name):"Unused slot"}</div><div class="reel-game">${b?esc(b.game):""}</div>${b?`<span class="rarity">${rarity(b).toUpperCase()}</span>`:""}`}
+function logRender(){$("history").replaceChildren(...history.map(x=>{const d=document.createElement("p");d.textContent=x;return d}));if(!history.length)$("history").textContent="No runs yet. Your adventure starts here."}
+function enhancedSpin(daily=false){if(busy)return;const pool=getPool();if(!randomize())return;if(daily){let seed=Number(new Date().toISOString().slice(0,10).replaceAll("-",""));const bag=[...pool];currentRush=currentRush.map(()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;const i=seed%bag.length;return $("noRepeats").checked?bag.splice(i,1)[0]:bag[i]})}busy=true;$("spin").disabled=$("reroll").disabled=$("daily").disabled=true;tone(260);$("machineStatus").textContent="REVEALING";$("spinNote").textContent="The multiverse is assembling your lineup…";const reels=[...$("machine").children];reels.forEach((el,i)=>{if(!currentRush[i]){paint(el,null,i);return}el.classList.add("spinning");setTimeout(()=>{paint(el,currentRush[i],i);tone(330+80*i);$("spinNote").textContent="Round "+(i+1)+" revealed.";},350+i*380)});setTimeout(()=>{const diff=$("difficulty").value==="Random"?["Easy","Normal","Hard","Nightmare"][Math.floor(Math.random()*4)]:$("difficulty").value;renderGauntlet(diff);[...$("gauntlet").children].forEach((el,i)=>{const r=rarity(currentRush[i]);el.classList.add("r-"+r);const label=document.createElement("span");label.className="rarity";label.textContent=r.toUpperCase();el.append(label)});tone(880);$("machineStatus").textContent="LINEUP READY";$("spinNote").textContent="Your "+currentRush.length+"-boss adventure is ready.";history.unshift(new Date().toLocaleString()+" · "+currentRush.map(b=>b.name).join(" → "));history=history.slice(0,15);store("rb_history",history);logRender();busy=false;$("spin").disabled=$("reroll").disabled=$("daily").disabled=false},350+Math.min(5,currentRush.length)*380)}
+$("spin").removeEventListener("click",spin);$("reroll").removeEventListener("click",spin);$("spin").addEventListener("click",()=>enhancedSpin());$("reroll").addEventListener("click",()=>enhancedSpin());$("daily").onclick=()=>enhancedSpin(true);
+$("clearHistory").onclick=()=>{history=[];store("rb_history",history);logRender()};
+$("theme").onclick=()=>{const themes=["#100e18","#132c32","#302019"];themeIndex=(themeIndex+1)%themes.length;document.body.style.background=themes[themeIndex]};
+const settingsIds=["amount","difficulty","category","noRepeats","includeFinal","sound","favoritesOnly"];
+$("preset").onclick=()=>{store("rb_settings",Object.fromEntries(settingsIds.map(id=>[id,$(id).type==="checkbox"?$(id).checked:$(id).value])));$("spinNote").textContent="Settings saved."};
+$("restore").onclick=()=>{const v=readStore("rb_settings",{});settingsIds.forEach(id=>{if(id in v){if($(id).type==="checkbox")$(id).checked=v[id];else $(id).value=v[id]}});$("spinNote").textContent="Saved settings loaded."};
+updatePoolSelect();renderLibrary();logRender();
+</script>
+</body>
+</html>
